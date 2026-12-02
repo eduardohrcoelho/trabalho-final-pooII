@@ -6,7 +6,6 @@ import com.edu.agenda.model.Compromisso;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.text.MaskFormatter;
 import java.awt.*;
@@ -56,39 +55,65 @@ public class MainFrame extends JFrame {
     private void configurarJanela() {
         setTitle("Agenda de Compromissos - POO II");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(980, 650);
-        setMinimumSize(new Dimension(880, 560));
+        setSize(1020, 700);
+        setMinimumSize(new Dimension(920, 600));
         setLocationRelativeTo(null);
     }
 
     private void inicializarComponentes() {
-        JPanel painelPrincipal = new JPanel(new BorderLayout(10, 10));
-        painelPrincipal.setBorder(new EmptyBorder(12, 12, 12, 12));
+        Tema.aplicarPadroes();
+
+        PainelFundo painelPrincipal = new PainelFundo(new BorderLayout(0, 14));
+        painelPrincipal.setBorder(new EmptyBorder(18, 22, 20, 22));
         setContentPane(painelPrincipal);
 
-        // --- TOPO: FORMULÁRIO + BOTÕES ---
-        JPanel painelTopo = new JPanel(new BorderLayout(8, 8));
-        painelTopo.add(criarPainelFormulario(), BorderLayout.CENTER);
-        painelTopo.add(criarPainelBotoes(), BorderLayout.SOUTH);
+        // --- TOPO: TÍTULO + FORMULÁRIO + BOTÕES ---
+        JPanel conteudoFormulario = new JPanel(new BorderLayout(0, 8));
+        conteudoFormulario.add(criarPainelFormulario(), BorderLayout.CENTER);
+        conteudoFormulario.add(criarPainelBotoes(), BorderLayout.SOUTH);
+
+        JPanel painelTopo = new JPanel(new BorderLayout(0, 14));
+        painelTopo.setOpaque(false);
+        painelTopo.add(criarCabecalho(), BorderLayout.NORTH);
+        painelTopo.add(new PainelCartao("Dados do compromisso", conteudoFormulario), BorderLayout.CENTER);
         painelPrincipal.add(painelTopo, BorderLayout.NORTH);
 
         // --- CENTRO: FILTROS + TABELA ---
-        JPanel painelCentro = new JPanel(new BorderLayout(8, 8));
-        painelCentro.add(criarPainelFiltros(), BorderLayout.NORTH);
-        painelCentro.add(criarPainelTabela(), BorderLayout.CENTER);
+        JPanel painelCentro = new JPanel(new BorderLayout(0, 14));
+        painelCentro.setOpaque(false);
+        painelCentro.add(new PainelCartao("Filtros de exibição", criarPainelFiltros()), BorderLayout.NORTH);
+        painelCentro.add(new PainelCartao("Compromissos", criarPainelTabela(), 190), BorderLayout.CENTER);
         painelPrincipal.add(painelCentro, BorderLayout.CENTER);
+    }
+
+    private JPanel criarCabecalho() {
+        JLabel titulo = new JLabel("Agenda de Compromissos");
+        titulo.setFont(Tema.TITULO);
+        titulo.setForeground(Tema.AZUL_ESCURO);
+
+        JLabel subtitulo = new JLabel("Cadastre seus compromissos e avise os contatos pelo WhatsApp");
+        subtitulo.setFont(Tema.NORMAL);
+        subtitulo.setForeground(Tema.TEXTO_SUAVE);
+
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(new EmptyBorder(0, 4, 0, 0));
+        panel.add(titulo);
+        panel.add(Box.createVerticalStrut(2));
+        panel.add(subtitulo);
+        return panel;
     }
 
     private JPanel criarPainelFormulario() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(new TitledBorder("Dados do Compromisso"));
+        panel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 6, 5, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         txtCodigo = new JTextField(6);
         txtCodigo.setEditable(false);
-        txtCodigo.setBackground(new Color(238, 238, 238));
 
         txtDescricao = new JTextField(25);
         txtData = criarCampoComMascara("##/##/####");
@@ -97,31 +122,39 @@ public class MainFrame extends JFrame {
         txtTelefone = new JTextField(14);
         cmbSituacao = new JComboBox<>(new String[]{"PENDENTE", "CONCLUIDO"});
 
+        for (JTextField campo : new JTextField[]{txtCodigo, txtDescricao, txtData, txtHorario, txtNomeContato, txtTelefone}) {
+            Tema.estilizarCampo(campo);
+        }
+        // Código é só leitura: fundo levemente acinzentado para diferenciar dos campos editáveis
+        txtCodigo.setBackground(new Color(236, 241, 248));
+        txtCodigo.setForeground(Tema.TEXTO_SUAVE);
+        Tema.estilizarCombo(cmbSituacao);
+
         // Linha 0: Código | Descrição | Situação
         gbc.gridy = 0;
-        gbc.gridx = 0; gbc.weightx = 0; panel.add(new JLabel("Código:"), gbc);
+        gbc.gridx = 0; gbc.weightx = 0; panel.add(Tema.rotulo("Código:"), gbc);
         gbc.gridx = 1; gbc.weightx = 0.15; panel.add(txtCodigo, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0; panel.add(new JLabel("Descrição:*"), gbc);
+        gbc.gridx = 2; gbc.weightx = 0; panel.add(Tema.rotulo("Descrição:*"), gbc);
         gbc.gridx = 3; gbc.weightx = 0.65; panel.add(txtDescricao, gbc);
 
-        gbc.gridx = 4; gbc.weightx = 0; panel.add(new JLabel("Situação:"), gbc);
+        gbc.gridx = 4; gbc.weightx = 0; panel.add(Tema.rotulo("Situação:"), gbc);
         gbc.gridx = 5; gbc.weightx = 0.20; panel.add(cmbSituacao, gbc);
 
-        // Linha 1: Data | Horário | Contato | Telefone
+        // Linha 1: Data | Horário | Contato
         gbc.gridy = 1;
-        gbc.gridx = 0; gbc.weightx = 0; panel.add(new JLabel("Data (dd/mm/aaaa):*"), gbc);
+        gbc.gridx = 0; gbc.weightx = 0; panel.add(Tema.rotulo("Data (dd/mm/aaaa):*"), gbc);
         gbc.gridx = 1; gbc.weightx = 0.20; panel.add(txtData, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0; panel.add(new JLabel("Horário (hh:mm):*"), gbc);
+        gbc.gridx = 2; gbc.weightx = 0; panel.add(Tema.rotulo("Horário (hh:mm):*"), gbc);
         gbc.gridx = 3; gbc.weightx = 0.15; panel.add(txtHorario, gbc);
 
-        gbc.gridx = 4; gbc.weightx = 0; panel.add(new JLabel("Contato:*"), gbc);
+        gbc.gridx = 4; gbc.weightx = 0; panel.add(Tema.rotulo("Contato:*"), gbc);
         gbc.gridx = 5; gbc.weightx = 0.35; panel.add(txtNomeContato, gbc);
 
         // Linha 2: Telefone WhatsApp
         gbc.gridy = 2;
-        gbc.gridx = 0; gbc.weightx = 0; panel.add(new JLabel("WhatsApp (DDD+Nº):*"), gbc);
+        gbc.gridx = 0; gbc.weightx = 0; panel.add(Tema.rotulo("WhatsApp (DDD+Nº):*"), gbc);
         gbc.gridx = 1; gbc.gridwidth = 2; gbc.weightx = 0.35; panel.add(txtTelefone, gbc);
         gbc.gridwidth = 1;
 
@@ -129,17 +162,16 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel criarPainelBotoes() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        panel.setOpaque(false);
+        panel.setBorder(new EmptyBorder(6, 0, 0, 0));
 
-        JButton btnCadastrar = new JButton("Cadastrar");
-        JButton btnAlterar = new JButton("Alterar");
-        JButton btnExcluir = new JButton("Excluir");
-        JButton btnMarcarConcluido = new JButton("Marcar Concluído");
-        JButton btnWhatsApp = new JButton("Enviar Lembrete WhatsApp");
-        JButton btnLimpar = new JButton("Limpar Campos");
-
-        btnWhatsApp.setBackground(new Color(37, 211, 102));
-        btnWhatsApp.setForeground(Color.BLACK);
+        JButton btnCadastrar = new BotaoTema("Cadastrar", BotaoTema.Estilo.PRIMARIO);
+        JButton btnAlterar = new BotaoTema("Alterar", BotaoTema.Estilo.SECUNDARIO);
+        JButton btnExcluir = new BotaoTema("Excluir", BotaoTema.Estilo.PERIGO);
+        JButton btnMarcarConcluido = new BotaoTema("Marcar Concluído", BotaoTema.Estilo.SECUNDARIO);
+        JButton btnWhatsApp = new BotaoTema("Enviar Lembrete WhatsApp", BotaoTema.Estilo.WHATSAPP);
+        JButton btnLimpar = new BotaoTema("Limpar Campos", BotaoTema.Estilo.SECUNDARIO);
 
         btnCadastrar.addActionListener(e -> acaoCadastrar());
         btnAlterar.addActionListener(e -> acaoAlterar());
@@ -162,16 +194,20 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel criarPainelFiltros() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        panel.setBorder(new TitledBorder("Filtros de Exibição"));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        panel.setOpaque(false);
 
         cmbFiltroSituacao = new JComboBox<>(new String[]{"TODOS", "PENDENTE", "CONCLUIDO"});
         txtFiltroData = criarCampoComMascara("##/##/####");
         txtFiltroData.setColumns(8);
         chkApenasAtrasados = new JCheckBox("Destacar / Exibir Apenas Atrasados");
 
-        JButton btnFiltrar = new JButton("Aplicar Filtro");
-        JButton btnLimparFiltro = new JButton("Mostrar Todos");
+        Tema.estilizarCombo(cmbFiltroSituacao);
+        Tema.estilizarCampo(txtFiltroData);
+        Tema.estilizarCheck(chkApenasAtrasados);
+
+        JButton btnFiltrar = new BotaoTema("Aplicar Filtro", BotaoTema.Estilo.PRIMARIO);
+        JButton btnLimparFiltro = new BotaoTema("Mostrar Todos", BotaoTema.Estilo.SECUNDARIO);
 
         chkApenasAtrasados.addActionListener(e -> {
             boolean marcado = chkApenasAtrasados.isSelected();
@@ -193,9 +229,9 @@ public class MainFrame extends JFrame {
             carregarTabela();
         });
 
-        panel.add(new JLabel("Situação:"));
+        panel.add(Tema.rotulo("Situação:"));
         panel.add(cmbFiltroSituacao);
-        panel.add(new JLabel("Data:"));
+        panel.add(Tema.rotulo("Data:"));
         panel.add(txtFiltroData);
         panel.add(chkApenasAtrasados);
         panel.add(btnFiltrar);
@@ -207,28 +243,43 @@ public class MainFrame extends JFrame {
     private JScrollPane criarPainelTabela() {
         tabela = new JTable(tableModel);
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabela.setRowHeight(24);
 
-        // Renderizador customizado para destacar compromissos atrasados em vermelho claro
+        // Renderizador customizado: destaca atrasados (vermelho claro) e concluídos (verde claro).
+        // As cores têm transparência, então o renderer pinta o próprio fundo para não deixar "sujeira" visual.
         tabela.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            {
+                setOpaque(false);
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+                super.paintComponent(g);
+            }
+
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                            boolean hasFocus, int row, int column) {
-                Component cell = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                Component cell = super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
                 Compromisso c = tableModel.getCompromissoAt(row);
 
-                if (!isSelected) {
-                    boolean atrasado = isCompromissoAtrasado(c);
-                    if (atrasado) {
-                        cell.setBackground(new Color(255, 215, 215));
-                        cell.setForeground(new Color(140, 0, 0));
-                    } else if ("CONCLUIDO".equalsIgnoreCase(c.getSituacao())) {
-                        cell.setBackground(new Color(225, 248, 228));
-                        cell.setForeground(new Color(20, 90, 35));
-                    } else {
-                        cell.setBackground(Color.WHITE);
-                        cell.setForeground(Color.BLACK);
-                    }
+                setBorder(new EmptyBorder(0, 10, 0, 10));
+                setHorizontalAlignment(Tema.alinhamento(column));
+
+                if (isSelected) {
+                    cell.setBackground(new Color(170, 200, 242, 235));
+                    cell.setForeground(new Color(20, 40, 90));
+                } else if (isCompromissoAtrasado(c)) {
+                    cell.setBackground(new Color(255, 208, 208, 215));
+                    cell.setForeground(new Color(150, 30, 30));
+                } else if ("CONCLUIDO".equalsIgnoreCase(c.getSituacao())) {
+                    cell.setBackground(new Color(212, 242, 222, 215));
+                    cell.setForeground(new Color(28, 100, 52));
+                } else {
+                    // Listras sutis para facilitar a leitura das linhas
+                    cell.setBackground(row % 2 == 0 ? new Color(255, 255, 255, 110) : new Color(232, 241, 253, 170));
+                    cell.setForeground(Tema.TEXTO);
                 }
                 return cell;
             }
@@ -244,7 +295,9 @@ public class MainFrame extends JFrame {
             }
         });
 
-        return new JScrollPane(tabela);
+        JScrollPane scroll = new JScrollPane(tabela);
+        Tema.estilizarTabela(tabela, scroll);
+        return scroll;
     }
 
     // --- AÇÕES DE USUÁRIO USANDO PADRÃO COMMAND ---
