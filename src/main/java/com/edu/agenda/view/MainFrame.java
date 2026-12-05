@@ -1,14 +1,14 @@
 package com.edu.agenda.view;
 
-import com.edu.agenda.command.*;
-import com.edu.agenda.dao.CompromissoDAO;
-import com.edu.agenda.model.Compromisso;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.text.MaskFormatter;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Graphics;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,6 +17,31 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JFormattedTextField;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.text.MaskFormatter;
+
+import com.edu.agenda.command.AlterarCompromissoCommand;
+import com.edu.agenda.command.CadastrarCompromissoCommand;
+import com.edu.agenda.command.Command;
+import com.edu.agenda.command.CommandInvoker;
+import com.edu.agenda.command.ExcluirCompromissoCommand;
+import com.edu.agenda.command.PrepararWhatsAppCommand;
+import com.edu.agenda.dao.CompromissoDAO;
+import com.edu.agenda.model.Compromisso;
 
 public class MainFrame extends JFrame {
     private static final Logger LOGGER = Logger.getLogger(MainFrame.class.getName());
@@ -214,11 +239,7 @@ public class MainFrame extends JFrame {
 
         btnLimparFiltro.addActionListener(e -> {
             LOGGER.fine("Evento de usuario: clique no botao Mostrar Todos (limpar filtros).");
-            cmbFiltroSituacao.setSelectedIndex(0);
-            cmbFiltroSituacao.setEnabled(true);
-            txtFiltroData.setValue(null);
-            chkApenasAtrasados.setSelected(false);
-            carregarTabela();
+            mostrarTodos();
         });
 
         panel.add(Tema.rotulo("Situação:"));
@@ -303,7 +324,7 @@ public class MainFrame extends JFrame {
 
             JOptionPane.showMessageDialog(this, "Compromisso cadastrado com sucesso! Código: " + novo.getCodigo());
             limparFormulario();
-            aplicarFiltros();
+            mostrarTodos();
         } catch (IllegalArgumentException ex) {
             LOGGER.finer("Validacao impediu cadastro: " + ex.getMessage());
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
@@ -322,7 +343,7 @@ public class MainFrame extends JFrame {
 
             JOptionPane.showMessageDialog(this, "Compromisso atualizado com sucesso!");
             limparFormulario();
-            aplicarFiltros();
+            mostrarTodos();
         } catch (IllegalArgumentException ex) {
             LOGGER.finer("Validacao impediu alteracao: " + ex.getMessage());
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
@@ -354,7 +375,7 @@ public class MainFrame extends JFrame {
 
                 JOptionPane.showMessageDialog(this, "Compromisso excluído!");
                 limparFormulario();
-                aplicarFiltros();
+                mostrarTodos();
             } catch (Exception ex) {
                 LOGGER.log(Level.SEVERE, "Falha ao executar comando de exclusao", ex);
                 JOptionPane.showMessageDialog(this, "Erro ao excluir: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
@@ -400,6 +421,15 @@ public class MainFrame extends JFrame {
             LOGGER.log(Level.SEVERE, "Erro ao carregar tabela inicial", ex);
             JOptionPane.showMessageDialog(this, "Erro ao carregar compromissos: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    /** Zera os campos de filtro e recarrega todos os compromissos. */
+    private void mostrarTodos() {
+        cmbFiltroSituacao.setSelectedIndex(0);
+        cmbFiltroSituacao.setEnabled(true);
+        txtFiltroData.setValue(null);
+        chkApenasAtrasados.setSelected(false);
+        carregarTabela();
     }
 
     private void aplicarFiltros() {
