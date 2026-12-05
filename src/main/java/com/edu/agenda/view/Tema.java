@@ -20,18 +20,18 @@ public final class Tema {
     private Tema() {
     }
 
-    // --- Paleta (azuis suaves, inspirados no azul do fundo) ---
-    public static final Color AZUL_ESCURO = new Color(30, 64, 124);
-    public static final Color AZUL = new Color(58, 112, 194);
-    public static final Color AZUL_BORDA = new Color(176, 198, 228);
-    public static final Color TEXTO = new Color(38, 50, 72);
-    public static final Color TEXTO_SUAVE = new Color(50, 75, 115);
+    // --- Paleta (azul e branco) ---
+    public static final Color AZUL_ESCURO = new Color(20, 54, 112);
+    public static final Color AZUL = new Color(34, 92, 174);
+    public static final Color AZUL_BORDA = new Color(185, 205, 232);
+    public static final Color TEXTO = new Color(34, 46, 66);
+    public static final Color TEXTO_SUAVE = new Color(64, 86, 118);
 
     // --- Tipografia ---
     private static final String FAMILIA = escolherFamilia();
     public static final Font NORMAL = new Font(FAMILIA, Font.PLAIN, 13);
     public static final Font NEGRITO = NORMAL.deriveFont(Font.BOLD);
-    public static final Font TITULO = NORMAL.deriveFont(Font.BOLD, 24f);
+    public static final Font TITULO = NORMAL.deriveFont(Font.BOLD, 20f);
 
     private static String escolherFamilia() {
         List<String> instaladas = Arrays.asList(
@@ -79,7 +79,9 @@ public final class Tema {
         campo.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent e) {
-                campo.setBorder(foco);
+                if (campo.isEditable()) {
+                    campo.setBorder(foco);
+                }
             }
 
             @Override
@@ -145,6 +147,8 @@ public final class Tema {
 
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
+        // Evita borrões ao rolar células semitransparentes sobre o painel de fundo
+        scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
         scroll.setBorder(BorderFactory.createLineBorder(new Color(205, 220, 240)));
     }
 }

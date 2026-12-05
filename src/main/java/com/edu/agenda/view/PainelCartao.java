@@ -8,13 +8,13 @@ import java.awt.*;
  * A transparência deixa o fundo aparecer discretamente por trás do conteúdo.
  */
 public class PainelCartao extends JPanel {
-    private static final int RAIO = 14;
-    private static final Color BORDA = new Color(196, 212, 238, 230);
+    private static final int RAIO = 6;
+    private static final Color BORDA = new Color(196, 212, 238, 235);
 
     private final int alpha;
 
     public PainelCartao(String titulo, JComponent conteudo) {
-        this(titulo, conteudo, 210);
+        this(titulo, conteudo, 225);
     }
 
     /** @param alpha opacidade do cartão (0 = invisível, 255 = totalmente opaco) */

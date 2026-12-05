@@ -82,7 +82,7 @@ public class MainFrame extends JFrame {
         JPanel painelCentro = new JPanel(new BorderLayout(0, 14));
         painelCentro.setOpaque(false);
         painelCentro.add(new PainelCartao("Filtros de exibição", criarPainelFiltros()), BorderLayout.NORTH);
-        painelCentro.add(new PainelCartao("Compromissos", criarPainelTabela(), 190), BorderLayout.CENTER);
+        painelCentro.add(new PainelCartao("Compromissos", criarPainelTabela(), 205), BorderLayout.CENTER);
         painelPrincipal.add(painelCentro, BorderLayout.CENTER);
     }
 
@@ -91,17 +91,9 @@ public class MainFrame extends JFrame {
         titulo.setFont(Tema.TITULO);
         titulo.setForeground(Tema.AZUL_ESCURO);
 
-        JLabel subtitulo = new JLabel("Cadastre seus compromissos e avise os contatos pelo WhatsApp");
-        subtitulo.setFont(Tema.NORMAL);
-        subtitulo.setForeground(Tema.TEXTO_SUAVE);
-
-        JPanel panel = new JPanel();
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         panel.setOpaque(false);
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(new EmptyBorder(0, 4, 0, 0));
         panel.add(titulo);
-        panel.add(Box.createVerticalStrut(2));
-        panel.add(subtitulo);
         return panel;
     }
 
@@ -194,7 +186,7 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel criarPainelFiltros() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         panel.setOpaque(false);
 
         cmbFiltroSituacao = new JComboBox<>(new String[]{"TODOS", "PENDENTE", "CONCLUIDO"});

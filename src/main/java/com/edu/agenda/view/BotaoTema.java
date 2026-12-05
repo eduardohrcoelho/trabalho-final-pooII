@@ -10,14 +10,14 @@ import java.awt.*;
 public class BotaoTema extends JButton {
 
     public enum Estilo {
-        PRIMARIO(new Color(58, 112, 194), new Color(76, 130, 210), new Color(44, 94, 172),
-                Color.WHITE, new Color(58, 112, 194)),
-        SECUNDARIO(new Color(244, 248, 254), new Color(226, 237, 251), new Color(208, 224, 247),
-                new Color(30, 64, 124), new Color(176, 198, 228)),
-        PERIGO(new Color(253, 241, 241), new Color(250, 224, 224), new Color(245, 205, 205),
-                new Color(168, 45, 45), new Color(234, 192, 192)),
-        WHATSAPP(new Color(60, 172, 112), new Color(76, 188, 127), new Color(46, 150, 96),
-                Color.WHITE, new Color(60, 172, 112));
+        PRIMARIO(new Color(34, 92, 174), new Color(48, 108, 192), new Color(24, 74, 148),
+                Color.WHITE, new Color(34, 92, 174)),
+        SECUNDARIO(new Color(246, 249, 255), new Color(228, 238, 252), new Color(210, 226, 248),
+                new Color(20, 54, 112), new Color(185, 205, 232)),
+        PERIGO(new Color(253, 242, 242), new Color(250, 226, 226), new Color(245, 208, 208),
+                new Color(165, 42, 42), new Color(230, 192, 192)),
+        WHATSAPP(new Color(54, 158, 102), new Color(68, 174, 116), new Color(42, 138, 86),
+                Color.WHITE, new Color(54, 158, 102));
 
         final Color base, hover, pressionado, texto, borda;
 
@@ -44,7 +44,7 @@ public class BotaoTema extends JButton {
         setOpaque(false);
         setRolloverEnabled(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
     }
 
     @Override
@@ -64,9 +64,9 @@ public class BotaoTema extends JButton {
         }
 
         g2.setColor(fundo);
-        g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+        g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 7, 7);
         g2.setColor(estilo.borda);
-        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 7, 7);
         g2.dispose();
 
         super.paintComponent(g);
